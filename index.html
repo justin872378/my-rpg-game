@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>고대 제련소의 그림자 - 2.5D HD-2D 웹 액션 RPG 데모</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 1. 첫 페이지: 타이틀 화면 -->
+  <section id="title-screen" class="screen active">
+    <canvas id="title-canvas"></canvas>
+
+    <!-- 추후 로그인 기능 연동 대비 상단 우측 슬롯 -->
+    <div class="auth-slot-bar" id="auth-slot-bar">
+      <span class="status-dot"></span>
+      <span id="auth-user-label" class="auth-user-label">게스트 모험가 (로컬 세션)</span>
+      <button type="button" class="btn-auth-placeholder" id="btn-login-slot" title="추후 로그인 연동 예정">계정 로그인 (준비중)</button>
+    </div>
+
+    <div class="title-content">
+      <div class="title-badge">2.5D HD-2D TIMING ACTION RPG • WEB DEMO</div>
+      <h1 class="main-title">고대 제련소의 그림자</h1>
+      <p class="sub-title">
+        0.2초의 섬광을 튕겨내는 패링과 3대 무기·속성 상성으로 왕국의 어둠을 베어내세요.<br />
+        8개의 마을과 20개의 던전을 넘어 잊혀진 지하 제련소의 비밀을 밝힐 여정이 시작됩니다.
+      </p>
+      <button type="button" id="btn-start-game" class="btn-primary-gold">모험 시작하기</button>
+    </div>
+  </section>
+
+  <!-- 2. 직업 선택 화면 (테스트 버튼 없이 깔끔한 실제 게임 화면) -->
+  <section id="class-screen" class="screen">
+    <div class="class-header">
+      <h2>직업을 선택하세요</h2>
+      <p>모든 직업은 1번 마을(Lv.1)에서 출발해, 각자의 정착 마을을 먼저 거쳐 세계를 순환합니다.</p>
+    </div>
+
+    <div id="class-cards-container" class="class-grid">
+      <!-- js/main.js 에서 4개 직업 카드를 자동으로 생성 -->
+    </div>
+
+    <div class="class-footer">
+      <button type="button" id="btn-back-title" class="btn-secondary">타이틀로</button>
+      <button type="button" id="btn-enter-village" class="btn-primary">이 직업으로 모험 시작</button>
+    </div>
+  </section>
+
+  <!-- 3. 1번 마을 인게임 화면 -->
+  <section id="game-screen" class="screen">
+    <!-- 상단 상태창 (초반이므로 AI 파트너 UI 없음) -->
+    <div class="hud-top">
+      <div class="player-status">
+        <div class="status-title">
+          <span id="hud-class-name">대장장이</span>
+          <span class="lv-tag">Lv.1</span>
+        </div>
+        <div class="hp-bar-bg">
+          <div id="hud-hp-fill" class="hp-bar-fill"></div>
+        </div>
+        <small id="hud-weapon-info">무기: 단조 망치 (불/번개/얼음 전환 가능)</small>
+      </div>
+
+      <div class="location-banner">
+        <strong>[1번 마을] 시작의 들판 마을</strong>
+        <span>왕국 변경의 평화로운 초원 고향</span>
+      </div>
+
+      <button type="button" id="btn-change-class" class="btn-secondary">직업 다시 고르기</button>
+    </div>
+
+    <!-- 게임 캔버스 -->
+    <canvas id="game-canvas" width="1100" height="620"></canvas>
+
+    <!-- 하단 조작법 안내 -->
+    <div class="hud-bottom">
+      <span><b>WASD</b> 이동</span>
+      <span><b>Shift</b> 달리기</span>
+      <span><b>Space</b> 점프</span>
+      <span><b>좌클릭</b> 공격</span>
+      <span><b>우클릭 / E</b> 패링 자세</span>
+      <span><b>F</b> NPC 대화</span>
+    </div>
+
+    <!-- NPC 대화창 -->
+    <div id="dialogue-box" class="dialogue-box hidden">
+      <div class="dialogue-speaker" id="dialogue-speaker">은퇴한 기사단장</div>
+      <p class="dialogue-text" id="dialogue-text"></p>
+      <small class="dialogue-hint">[F] 또는 클릭하여 닫기</small>
+    </div>
+  </section>
+
+  <!-- 기능별 분리된 자바스크립트 로드 -->
+  <script src="js/data/classes.js"></script>
+  <script src="js/graphics/spriteLoader.js"></script>
+  <script src="js/graphics/characterRenderer.js"></script>
+  <script src="js/graphics/titleEffect.js"></script>
+  <script src="js/world/villageMap.js"></script>
+  <script src="js/combat/playerController.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

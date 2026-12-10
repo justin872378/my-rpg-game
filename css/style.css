@@ -1,0 +1,425 @@
+:root {
+  --gold-primary: #f2b84b;
+  --gold-bright: #ffe39f;
+  --gold-dark: #9e6b1e;
+  --bg-obsidian: #0d0b14;
+  --panel-bg: rgba(18, 15, 28, 0.9);
+  --text-main: #f6f2e9;
+  --text-muted: #b6aec4;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-main);
+  overflow: hidden;
+}
+
+.screen {
+  display: none;
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+}
+
+.screen.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 버튼 공통 */
+.btn-primary {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  color: #fff;
+  border: 2px solid #fbbf24;
+  padding: 12px 28px;
+  font-size: 1.05rem;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
+}
+
+.btn-secondary {
+  background: #272330;
+  color: #e5dec9;
+  border: 1px solid #574f68;
+  padding: 10px 20px;
+  font-size: 0.95rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background: #352f42;
+}
+
+/* =========================================================
+   1. 타이틀 화면 (이전 디자인 스타일 그대로 적용)
+   ========================================================= */
+#title-screen {
+  background: #090712;
+  overflow: hidden;
+  text-align: center;
+}
+
+#title-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* 캔버스 위 어두운 비네팅 오버레이 */
+#title-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(46, 26, 18, 0.25) 0%, rgba(10, 8, 16, 0.72) 78%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 상단 우측 게스트/로그인 슬롯 */
+.auth-slot-bar {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(16, 14, 24, 0.85);
+  border: 1px solid rgba(242, 184, 75, 0.35);
+  padding: 7px 14px;
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  z-index: 10;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
+
+.auth-user-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fef3c7;
+}
+
+.btn-auth-placeholder {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(242, 184, 75, 0.4);
+  color: var(--gold-bright);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-auth-placeholder:hover {
+  background: rgba(242, 184, 75, 0.22);
+}
+
+/* 중앙 타이틀 영역 (상자 없음) */
+.title-content {
+  position: relative;
+  z-index: 5;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title-badge {
+  display: inline-block;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: rgba(242, 184, 75, 0.14);
+  border: 1px solid rgba(242, 184, 75, 0.45);
+  color: var(--gold-bright);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin-bottom: 14px;
+}
+
+.main-title {
+  font-family: 'Cinzel', 'Noto Sans KR', serif;
+  font-size: clamp(2.2rem, 5vw, 4.1rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  background: linear-gradient(180deg, #fff5d6 0%, #f2b84b 55%, #b87314 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 24px rgba(242, 184, 75, 0.35));
+  margin: 0 0 12px 0;
+}
+
+.sub-title {
+  color: var(--text-muted);
+  font-size: clamp(0.95rem, 1.8vw, 1.12rem);
+  max-width: 630px;
+  line-height: 1.65;
+  margin: 0 auto 32px auto;
+}
+
+.btn-primary-gold {
+  background: linear-gradient(180deg, #f8cc6b 0%, #d99326 100%);
+  color: #1b1104;
+  font-weight: 900;
+  font-size: 1.06rem;
+  padding: 14px 38px;
+  border: 2px solid #fff0c2;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(242, 184, 75, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-primary-gold:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 14px 34px rgba(242, 184, 75, 0.52);
+}
+
+.btn-primary-gold:active {
+  transform: translateY(1px);
+}
+
+/* =========================================================
+   2. 직업 선택 화면
+   ========================================================= */
+#class-screen {
+  background: linear-gradient(180deg, #17141f 0%, #211c2b 100%);
+  padding: 24px;
+  gap: 20px;
+}
+
+.class-header {
+  text-align: center;
+}
+
+.class-header h2 {
+  font-size: 2rem;
+  color: #fbbf24;
+  margin-bottom: 6px;
+}
+
+.class-header p {
+  color: #bfb6a4;
+  font-size: 0.95rem;
+}
+
+.class-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 240px);
+  gap: 18px;
+}
+
+.class-card {
+  background: #1d1926;
+  border: 2px solid #383147;
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.class-card:hover {
+  border-color: #9ca3af;
+  transform: translateY(-4px);
+}
+
+.class-card.selected {
+  border-color: #fbbf24;
+  background: #282136;
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.28);
+}
+
+.preview-box {
+  width: 100%;
+  height: 150px;
+  background: radial-gradient(circle at 50% 75%, #372c47, #15121c);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.class-card h3 {
+  font-size: 1.25rem;
+  margin-bottom: 4px;
+}
+
+.class-role {
+  font-size: 0.85rem;
+  color: #fbbf24;
+  margin-bottom: 8px;
+}
+
+.class-route {
+  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: #d6cfc2;
+  margin-bottom: 10px;
+}
+
+.class-desc {
+  font-size: 0.82rem;
+  color: #a89f91;
+  line-height: 1.45;
+}
+
+.class-footer {
+  display: flex;
+  gap: 14px;
+}
+
+/* =========================================================
+   3. 게임 화면 HUD
+   ========================================================= */
+#game-screen {
+  background: #0e0c12;
+  gap: 10px;
+}
+
+.hud-top {
+  width: 1100px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1b1724;
+  border: 1px solid #373047;
+  padding: 10px 18px;
+  border-radius: 10px;
+}
+
+.status-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: bold;
+  font-size: 1.05rem;
+}
+
+.lv-tag {
+  background: #d97706;
+  color: #fff;
+  font-size: 0.75rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.hp-bar-bg {
+  width: 180px;
+  height: 10px;
+  background: #332c40;
+  border-radius: 5px;
+  margin: 5px 0;
+  overflow: hidden;
+}
+
+.hp-bar-fill {
+  width: 100%;
+  height: 100%;
+  background: #22c55e;
+}
+
+.location-banner {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.location-banner strong {
+  color: #fbbf24;
+  font-size: 1.05rem;
+}
+
+.location-banner span {
+  font-size: 0.82rem;
+  color: #b8af9e;
+}
+
+#game-canvas {
+  border: 2px solid #3c344d;
+  border-radius: 12px;
+  background: #233322;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+}
+
+.hud-bottom {
+  width: 1100px;
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  background: #1b1724;
+  border: 1px solid #373047;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: #d6cfc2;
+}
+
+.hud-bottom b {
+  color: #fbbf24;
+  background: #2b2538;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-right: 4px;
+}
+
+/* 대화창 */
+.dialogue-box {
+  position: absolute;
+  bottom: 70px;
+  width: 760px;
+  background: rgba(20, 17, 28, 0.95);
+  border: 2px solid #fbbf24;
+  border-radius: 12px;
+  padding: 18px 24px;
+}
+
+.dialogue-box.hidden {
+  display: none;
+}
+
+.dialogue-speaker {
+  color: #fbbf24;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.dialogue-text {
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+
+.dialogue-hint {
+  color: #9ca3af;
+  font-size: 0.8rem;
+}
