@@ -14,7 +14,6 @@
   <section id="title-screen" class="screen active">
     <canvas id="title-canvas"></canvas>
 
-    <!-- 추후 로그인 기능 연동 대비 상단 우측 슬롯 -->
     <div class="auth-slot-bar" id="auth-slot-bar">
       <span class="status-dot"></span>
       <span id="auth-user-label" class="auth-user-label">게스트 모험가 (로컬 세션)</span>
@@ -32,16 +31,14 @@
     </div>
   </section>
 
-  <!-- 2. 직업 선택 화면 (테스트 버튼 없이 깔끔한 실제 게임 화면) -->
+  <!-- 2. 직업 선택 화면 -->
   <section id="class-screen" class="screen">
     <div class="class-header">
       <h2>직업을 선택하세요</h2>
       <p>모든 직업은 1번 마을(Lv.1)에서 출발해, 각자의 정착 마을을 먼저 거쳐 세계를 순환합니다.</p>
     </div>
 
-    <div id="class-cards-container" class="class-grid">
-      <!-- js/main.js 에서 4개 직업 카드를 자동으로 생성 -->
-    </div>
+    <div id="class-cards-container" class="class-grid"></div>
 
     <div class="class-footer">
       <button type="button" id="btn-back-title" class="btn-secondary">타이틀로</button>
@@ -51,12 +48,12 @@
 
   <!-- 3. 1번 마을 인게임 화면 -->
   <section id="game-screen" class="screen">
-    <!-- 상단 상태창 (초반이므로 AI 파트너 UI 없음) -->
     <div class="hud-top">
       <div class="player-status">
         <div class="status-title">
           <span id="hud-class-name">대장장이</span>
           <span class="lv-tag">Lv.1</span>
+          <span class="gold-tag">💰 <span id="hud-gold">300</span> G</span>
         </div>
         <div class="hp-bar-bg">
           <div id="hud-hp-fill" class="hp-bar-fill"></div>
@@ -65,15 +62,15 @@
       </div>
 
       <div class="location-banner">
-        <strong>[1번 마을] 시작의 들판 마을</strong>
-        <span>왕국 변경의 평화로운 초원 고향</span>
+        <strong id="hud-location-title">[1번 마을] 시작의 들판 마을</strong>
+        <span id="hud-location-sub">왕국 변경의 평화로운 초원 고향 • 집 문앞에서 [G] 입장</span>
       </div>
 
       <button type="button" id="btn-change-class" class="btn-secondary">직업 다시 고르기</button>
     </div>
 
-    <!-- 게임 캔버스 -->
-    <canvas id="game-canvas" width="1100" height="620"></canvas>
+    <!-- 전체 화면 크기 게임 캔버스 -->
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
 
     <!-- 하단 조작법 안내 -->
     <div class="hud-bottom">
@@ -81,7 +78,8 @@
       <span><b>Shift</b> 달리기</span>
       <span><b>Space</b> 점프</span>
       <span><b>좌클릭</b> 공격</span>
-      <span><b>우클릭 / E</b> 패링 자세</span>
+      <span><b>우클릭 / E</b> 패링</span>
+      <span><b>G</b> 집 출입</span>
       <span><b>F</b> NPC 대화</span>
     </div>
 
@@ -90,6 +88,38 @@
       <div class="dialogue-speaker" id="dialogue-speaker">은퇴한 기사단장</div>
       <p class="dialogue-text" id="dialogue-text"></p>
       <small class="dialogue-hint">[F] 또는 클릭하여 닫기</small>
+    </div>
+
+    <!-- 던전앤드래곤 스타일 무기 상점 모달 -->
+    <div id="weapon-shop-modal" class="shop-modal hidden">
+      <div class="shop-window">
+        <div class="shop-header">
+          <div>
+            <span class="shop-badge">WEAPON & FORGE COUNTER</span>
+            <h3>고향 대장간 — 무기상 카운터</h3>
+          </div>
+          <div class="shop-gold-box">보유 골드: <strong id="shop-gold-display">300 G</strong></div>
+        </div>
+
+        <!-- 무기상 NPC 카운터 연출 -->
+        <div class="merchant-stage">
+          <div class="merchant-sprite-box">
+            <div class="merchant-avatar">🛡️</div>
+            <div class="merchant-label">무기상 아델라</div>
+          </div>
+          <div class="merchant-speech" id="merchant-speech">
+            "어서 와, 모험가! 카운터 위에 진열된 무기들을 골라 봐. 속성 무기를 갖추면 약점 몬스터에게 큰 피해를 줄 수 있어!"
+          </div>
+        </div>
+
+        <!-- 진열 무기 목록 -->
+        <div id="shop-items-grid" class="shop-items-grid"></div>
+
+        <div class="shop-footer">
+          <small>💡 [G] 또는 닫기 버튼으로 무기 상점을 나갈 수 있습니다.</small>
+          <button type="button" id="btn-close-shop" class="btn-secondary">상점 나가기 [G]</button>
+        </div>
+      </div>
     </div>
   </section>
 

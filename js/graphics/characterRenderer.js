@@ -4,10 +4,19 @@ const CharacterRenderer = {
     ctx.save();
     ctx.translate(x, y);
 
-    // 바닥 그림자
+    const isBlacksmith =
+      classId === 'blacksmith' &&
+      BlacksmithSprites.frames[state] &&
+      BlacksmithSprites.frames[state].length > 0;
+
+    // 직업 체격 차이에 맞춘 발밑 그림자
+    const shadowY = isBlacksmith ? 2 : 34 * scale;
+    const shadowRx = isBlacksmith ? 26 * scale : 22 * scale;
+    const shadowRy = isBlacksmith ? 9 * scale : 8 * scale;
+
     ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
     ctx.beginPath();
-    ctx.ellipse(0, 34 * scale, 22 * scale, 8 * scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, shadowY, shadowRx, shadowRy, 0, 0, Math.PI * 2);
     ctx.fill();
 
     if (facing < 0) {
@@ -15,23 +24,46 @@ const CharacterRenderer = {
     }
     ctx.scale(scale, scale);
 
-    // 1. 대장장이: 전달받은 스프라이트 시트 우선 출력
+    // 1. 대장장이: 스프라이트 시트 프레임 출력 (큰 체격 비율 + 발밑 고정)
     if (classId === 'blacksmith') {
-      const list = BlacksmithSprites.frames[state] && BlacksmithSprites.frames[state].length > 0
-        ? BlacksmithSprites.frames[state]
-        : BlacksmithSprites.frames.idle;
+      const stateFrames =
+        BlacksmithSprites.frames[state] && BlacksmithSprites.frames[state].length > 0
+          ? BlacksmithSprites.frames[state]
+          : BlacksmithSprites.frames.idle;
 
-      if (list && list.length > 0) {
-        const speedDiv = state === 'attack' ? 5 : state === 'run' ? 5 : 8;
-        const frameIdx = Math.floor(tick / speedDiv) % list.length;
-        const sprite = list[frameIdx];
-        ctx.drawImage(sprite, -58, -68, 116, 112);
+      if (stateFrames && stateFrames.length > 0) {
+        let speedDiv = 18;
+        if (state === 'walk') speedDiv = 9;
+        else if (state === 'run') speedDiv = 6;
+        else if (state === 'attack') speedDiv = 7;
+        else if (state === 'jump') speedDiv = 9;
+        else if (state === 'hurt') speedDiv = 10;
+
+        const idx = Math.floor(tick / speedDiv) % stateFrames.length;
+        const frame = stateFrames[idx];
+        const sprite = frame.canvas || frame;
+
+        const drawHeight = 104;
+        const aspect = sprite.width / sprite.height;
+        const drawWidth = drawHeight * aspect;
+
+        const ax = typeof frame.anchorX === 'number' ? frame.anchorX : 0.5;
+        const ay = typeof frame.anchorY === 'number' ? frame.anchorY : 0.94;
+
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(
+          sprite,
+          -drawWidth * ax,
+          -drawHeight * ay,
+          drawWidth,
+          drawHeight
+        );
         ctx.restore();
         return;
       }
     }
 
-    // 2. 나머지 직업(및 대장장이 이미지 로딩 전 예비 도트)
+    // 2. 기타 직업 및 시트 로딩 전 예비 도트 캐릭터
     this.drawPixelCharacter(ctx, classId, state, tick);
     ctx.restore();
   },
@@ -42,13 +74,11 @@ const CharacterRenderer = {
 
     ctx.translate(0, bob);
 
-    // 다리
     const legOffset = (state === 'walk' || state === 'run') ? Math.sin(tick * 0.3) * 6 : 0;
     ctx.fillStyle = '#1e293b';
     ctx.fillRect(-10 + legOffset, 12, 8, 20);
     ctx.fillRect(2 - legOffset, 12, 8, 20);
 
-    // 직업별 의상 색상
     const outfits = {
       blacksmith: { body: '#78350f', head: '#f1c27d', hair: '#18181b', accent: '#475569' },
       swordsman:  { body: '#1d4ed8', head: '#f1c27d', hair: '#94a3b8', accent: '#dc2626' },
@@ -57,18 +87,14 @@ const CharacterRenderer = {
     };
     const style = outfits[classId] || outfits.swordsman;
 
-    // 몸통
     ctx.fillStyle = style.body;
     ctx.fillRect(-13, -12, 26, 26);
 
-    // 머리
     ctx.fillStyle = style.head;
     ctx.fillRect(-10, -30, 20, 18);
 
-    // 모자 / 머리카락
     ctx.fillStyle = style.hair;
     if (classId === 'mage') {
-      // 마법사 고깔모자
       ctx.beginPath();
       ctx.moveTo(-15, -28);
       ctx.lineTo(15, -28);
@@ -76,17 +102,14 @@ const CharacterRenderer = {
       ctx.closePath();
       ctx.fill();
     } else if (classId === 'assassin') {
-      // 암살자 후드
       ctx.fillRect(-12, -33, 24, 12);
     } else {
       ctx.fillRect(-11, -33, 22, 8);
     }
 
-    // 눈
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(3, -23, 3, 4);
 
-    // 직업별 무기 그리기
     ctx.save();
     ctx.translate(10, 0);
     ctx.rotate(swing);
