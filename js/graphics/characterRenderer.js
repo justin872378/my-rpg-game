@@ -1,18 +1,18 @@
-// 4가지 직업 캐릭터 렌더러
 const CharacterRenderer = {
   draw(ctx, classId, x, y, state, facing, tick, scale = 1) {
     ctx.save();
     ctx.translate(x, y);
 
-    const isBlacksmith =
+    const hasBlacksmithSheet =
       classId === 'blacksmith' &&
+      BlacksmithSprites &&
+      BlacksmithSprites.loaded &&
       BlacksmithSprites.frames[state] &&
       BlacksmithSprites.frames[state].length > 0;
 
-    // 직업 체격 차이에 맞춘 발밑 그림자
-    const shadowY = isBlacksmith ? 2 : 34 * scale;
-    const shadowRx = isBlacksmith ? 26 * scale : 22 * scale;
-    const shadowRy = isBlacksmith ? 9 * scale : 8 * scale;
+    const shadowY = hasBlacksmithSheet ? 2 : 34 * scale;
+    const shadowRx = hasBlacksmithSheet ? 26 * scale : 22 * scale;
+    const shadowRy = hasBlacksmithSheet ? 9 * scale : 8 * scale;
 
     ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
     ctx.beginPath();
@@ -24,14 +24,13 @@ const CharacterRenderer = {
     }
     ctx.scale(scale, scale);
 
-    // 1. 대장장이: 스프라이트 시트 프레임 출력 (큰 체격 비율 + 발밑 고정)
     if (classId === 'blacksmith') {
       const stateFrames =
-        BlacksmithSprites.frames[state] && BlacksmithSprites.frames[state].length > 0
+        (BlacksmithSprites.frames[state] && BlacksmithSprites.frames[state].length > 0)
           ? BlacksmithSprites.frames[state]
           : BlacksmithSprites.frames.idle;
 
-      if (stateFrames && stateFrames.length > 0) {
+      if (BlacksmithSprites.loaded && stateFrames && stateFrames.length > 0) {
         let speedDiv = 18;
         if (state === 'walk') speedDiv = 9;
         else if (state === 'run') speedDiv = 6;
@@ -63,7 +62,6 @@ const CharacterRenderer = {
       }
     }
 
-    // 2. 기타 직업 및 시트 로딩 전 예비 도트 캐릭터
     this.drawPixelCharacter(ctx, classId, state, tick);
     ctx.restore();
   },

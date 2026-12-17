@@ -1,4 +1,4 @@
-// 6행 균등 격자 대장장이 스프라이트 시트 로더 (외곽 배경 투명화 + 발밑 기준점 정규화)
+// 6행 격자(4, 8, 8, 6, 5, 4 프레임) 대장장이 스프라이트 시트 로더
 const BlacksmithSprites = {
   loaded: false,
   sheetSrc: 'assets/blacksmith/spritesheet.png',
@@ -32,7 +32,7 @@ const BlacksmithSprites = {
 
     img.onerror = () => {
       this.loaded = false;
-      console.warn('대장장이 스프라이트 시트를 불러오지 못했습니다:', this.sheetSrc);
+      console.warn('스프라이트 시트 로드 실패 — 경로를 확인하세요:', this.sheetSrc);
     };
   },
 
@@ -42,22 +42,21 @@ const BlacksmithSprites = {
     const visited = new Uint8Array(width * height);
     const queue = [];
 
-    const isBgLike = (idx) => {
+    const isBgPixel = (idx) => {
       const p = idx * 4;
-      const a = data[p + 3];
-      if (a === 0) return true;
+      if (data[p + 3] === 0) return true;
       const r = data[p];
       const g = data[p + 1];
       const b = data[p + 2];
-      // 외곽에서 이어지는 흰색/밝은 배경만 투명화 (캐릭터 내부 색상은 보존)
-      return r >= 238 && g >= 238 && b >= 238;
+      // 외곽에서 이어지는 흰색/밝은 배경만 투명화
+      return r >= 240 && g >= 240 && b >= 240;
     };
 
     const pushIfBg = (x, y) => {
       if (x < 0 || y < 0 || x >= width || y >= height) return;
       const idx = y * width + x;
       if (visited[idx]) return;
-      if (isBgLike(idx)) {
+      if (isBgPixel(idx)) {
         visited[idx] = 1;
         queue.push(idx);
       }
@@ -91,7 +90,7 @@ const BlacksmithSprites = {
     const rowCount = this.rowsConfig.length;
     const cellW = img.width / this.cols;
     const cellH = img.height / rowCount;
-    const size = 104;
+    const size = 128;
 
     this.rowsConfig.forEach((row, rowIndex) => {
       const list = [];
@@ -119,7 +118,7 @@ const BlacksmithSprites = {
 
         for (let y = 0; y < sh; y++) {
           for (let x = 0; x < sw; x++) {
-            if (d[(y * sw + x) * 4 + 3] > 30) {
+            if (d[(y * sw + x) * 4 + 3] > 25) {
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
               if (y < minY) minY = y;
@@ -134,24 +133,29 @@ const BlacksmithSprites = {
         const octx = out.getContext('2d');
         octx.imageSmoothingEnabled = false;
 
+        let footXRatio = 0.5;
+        const footYRatio = 0.94;
+
         if (maxX >= minX && maxY >= minY) {
           const cw = maxX - minX + 1;
           const ch = maxY - minY + 1;
-          const fit = Math.min((size - 10) / sw, (size - 10) / sh);
+          // 캐릭터가 잘리지 않도록 여유를 두고 크기 맞춤
+          const fit = Math.min((size - 16) / cw, (size - 16) / ch);
           const dw = Math.max(1, Math.round(cw * fit));
           const dh = Math.max(1, Math.round(ch * fit));
 
-          const centerOffset = ((minX + maxX) * 0.5 - sw * 0.5) * fit;
-          const dx = Math.round(size / 2 - dw / 2 + centerOffset * 0.35);
-          const dy = Math.round(size - 6 - dh);
+          const targetBottomY = Math.round(size * footYRatio);
+          const dx = Math.round((size - dw) / 2);
+          const dy = Math.max(4, targetBottomY - dh);
 
           octx.drawImage(cellCanvas, minX, minY, cw, ch, dx, dy, dw, dh);
+          footXRatio = (dx + dw / 2) / size;
         }
 
         list.push({
           canvas: out,
-          anchorX: 0.5,
-          anchorY: 0.94
+          anchorX: footXRatio,
+          anchorY: footYRatio
         });
       }
 
